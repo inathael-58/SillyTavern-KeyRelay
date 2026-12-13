@@ -32,7 +32,7 @@ import {
 
 const MODULE = 'key_relay';
 const TITLE = 'Key Relay';
-const VERSION = '1.0.0'; // keep in sync with manifest.json
+const VERSION = '1.0.1'; // keep in sync with manifest.json
 const LOG = '[KeyRelay]';
 const GENERATE_PATH = '/api/backends/chat-completions/generate';
 const LARGE_KEY_COUNT = 25;
@@ -1292,13 +1292,15 @@ function buildUi() {
 
     const wrapper = document.createElement('div');
     wrapper.id = 'kr_settings';
-    wrapper.className = 'kr-settings inline-drawer';
+    wrapper.className = 'kr-settings';
     wrapper.innerHTML = `
-        <div class="inline-drawer-toggle inline-drawer-header">
-            <b>${TITLE}</b>
-            <span class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></span>
-        </div>
-        <div class="inline-drawer-content kr-body">
+        <div class="inline-drawer">
+            <div class="inline-drawer-toggle inline-drawer-header">
+                <b>${TITLE}</b>
+                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+            </div>
+            <div class="inline-drawer-content">
+                <div class="kr-body">
             <div id="kr_conflict_banner" class="kr-banner kr-banner-warn kr-hidden"></div>
 
             <div class="kr-summary-grid">
@@ -1483,6 +1485,8 @@ function buildUi() {
                     <button id="kr_reload_ver" type="button" class="kr-btn kr-btn-sm">
                         <i class="fa-solid fa-cloud-arrow-down"></i> โหลดเวอร์ชันล่าสุด
                     </button>
+                </div>
+            </div>
                 </div>
             </div>
         </div>
