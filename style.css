@@ -54,6 +54,11 @@ html.kr-pal :where(#kr_settings, #kr_overlay) :is(.text_pole, textarea, input)::
     box-sizing: border-box;
 }
 
+#kr_settings .kr-version {
+    opacity: 0.6;
+    font-weight: normal;
+}
+
 .kr-hidden {
     display: none !important;
 }

@@ -1,6 +1,6 @@
 # Key Relay — handoff for coding agents
 
-Repo `inathael-58/SillyTavern-KeyRelay` (public) · SillyTavern & TauriTavern extension · version **1.0.1** · default branch `main` · handoff written 2026-12-13.
+Repo `inathael-58/SillyTavern-KeyRelay` (public) · SillyTavern & TauriTavern extension · version **1.0.2** · default branch `main` · handoff written 2026-12-19.
 
 The README is the user guide (Thai). This file is for whoever changes the code.
 
@@ -45,5 +45,6 @@ Crucially, TauriTavern converts non-quiet chat generation errors into HTTP 200 O
 
 ## Latest changes (newest first)
 
+- 2026-12-19 Show version in Extensions drawer header and add tap-to-reload VPS cache helper (1.0.2)
 - 2026-12-13 Keep the settings drawer collapsed by default (1.0.1)
 - 2026-12-13 Key Relay 1.0.0: TauriTavern & SillyTavern automatic API key failover

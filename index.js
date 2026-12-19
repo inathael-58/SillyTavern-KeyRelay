@@ -32,7 +32,7 @@ import {
 
 const MODULE = 'key_relay';
 const TITLE = 'Key Relay';
-const VERSION = '1.0.1'; // keep in sync with manifest.json
+const VERSION = '1.0.2'; // keep in sync with manifest.json
 const LOG = '[KeyRelay]';
 const GENERATE_PATH = '/api/backends/chat-completions/generate';
 const LARGE_KEY_COUNT = 25;
@@ -57,6 +57,7 @@ let testRunning = false;
 let testToken = null;
 let remoteVersion = '';
 let versionToastShown = false;
+let versionCheckedAt = 0;
 let versionCheckTimer = null;
 const rotationLocks = new Map();
 const subscriptions = [];
@@ -923,6 +924,8 @@ function newerVersion(a, b) {
 }
 
 async function checkRemoteVersion(manual = false) {
+    if (!manual && Date.now() - versionCheckedAt < 10 * 60_000) return remoteVersion;
+    versionCheckedAt = Date.now();
     try {
         const res = await baseFetch(new URL('manifest.json', BASE_URL), { cache: 'no-store' });
         if (!res.ok) return '';
@@ -932,7 +935,22 @@ async function checkRemoteVersion(manual = false) {
         if (remoteVersion && newerVersion(remoteVersion, VERSION)) {
             if (!versionToastShown || manual) {
                 versionToastShown = true;
-                notify('info', `มี Key Relay v${remoteVersion} พร้อมใช้ กด โหลดเวอร์ชันล่าสุด ในหน้าตั้งค่า`, true);
+                const safeVer = remoteVersion.replace(/[<>&"]/g, '');
+                if (globalThis.toastr?.info) {
+                    globalThis.toastr.info(
+                        `ติดตั้ง v${safeVer} ไว้แล้ว แต่หน้านี้ยังรัน v${VERSION} อยู่<br>แตะที่นี่เพื่อโหลดเวอร์ชันใหม่`,
+                        TITLE,
+                        {
+                            timeOut: 0,
+                            extendedTimeOut: 0,
+                            closeButton: true,
+                            escapeHtml: false,
+                            onclick: () => hardReloadLatest(),
+                        },
+                    );
+                } else {
+                    notify('info', `ติดตั้ง v${safeVer} ไว้แล้ว แต่หน้านี้ยังรัน v${VERSION} อยู่ กด โหลดเวอร์ชันล่าสุด`, true);
+                }
             }
         } else if (manual) {
             notify('success', `ใช้เวอร์ชันล่าสุดอยู่แล้ว (v${VERSION})`, true);
@@ -945,11 +963,14 @@ async function checkRemoteVersion(manual = false) {
 }
 
 async function hardReloadLatest() {
-    notify('info', 'กำลังโหลดไฟล์ล่าสุด…', true);
-    await Promise.allSettled(
-        FILES.map(f => baseFetch(new URL(f, BASE_URL), { cache: 'reload' })),
-    );
-    location.reload();
+    try {
+        notify('info', 'กำลังดึงไฟล์ใหม่…', true);
+        await Promise.allSettled(
+            FILES.map(f => baseFetch(new URL(f, BASE_URL), { cache: 'reload' })),
+        );
+    } finally {
+        location.reload();
+    }
 }
 
 // ── Report Overlay (phone-safe fixed overlay: 100vh/100dvh, opaque, 450ms guard) ─
@@ -1296,7 +1317,7 @@ function buildUi() {
     wrapper.innerHTML = `
         <div class="inline-drawer">
             <div class="inline-drawer-toggle inline-drawer-header">
-                <b>${TITLE}</b>
+                <b>${TITLE} <small class="kr-version">v${VERSION}</small></b>
                 <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
             </div>
             <div class="inline-drawer-content">
@@ -2030,10 +2051,10 @@ function renderVersionLine() {
     const el = uiRoot?.querySelector('#kr_remote_ver');
     if (!el) return;
     if (remoteVersion && newerVersion(remoteVersion, VERSION)) {
-        el.textContent = `· มี v${remoteVersion} ใหม่`;
+        el.textContent = `· ติดตั้งไว้ v${remoteVersion} ยังไม่ได้โหลด กด "โหลดเวอร์ชันล่าสุด"`;
         el.className = 'kr-status-warn';
     } else if (remoteVersion) {
-        el.textContent = '· ล่าสุดแล้ว';
+        el.textContent = '· เป็นเวอร์ชันล่าสุดที่ติดตั้งไว้แล้ว';
         el.className = 'kr-muted';
     } else {
         el.textContent = '';
@@ -2170,10 +2191,13 @@ async function initialize() {
     });
 
     registerCommands();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void checkRemoteVersion(false);
+    });
     versionCheckTimer = setTimeout(() => {
         versionCheckTimer = null;
         void checkRemoteVersion(false);
-    }, 4000);
+    }, 3000);
 
     globalThis.KeyRelay = {
         version: VERSION,
