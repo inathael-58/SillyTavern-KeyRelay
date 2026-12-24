@@ -1064,9 +1064,10 @@ async function copyReportFromOverlay() {
             area.focus();
             area.select();
             try {
-                document.execCommand('copy');
-                notify('success', 'คัดลอกรายงานแล้ว', true);
-                return;
+                if (document.execCommand('copy')) {
+                    notify('success', 'คัดลอกรายงานแล้ว', true);
+                    return;
+                }
             } catch { /* ignore */ }
         }
         notify('info', 'แตะค้างในช่องข้อความเพื่อเลือกทั้งหมดแล้วคัดลอก', true);
