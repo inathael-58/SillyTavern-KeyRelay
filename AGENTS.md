@@ -4,6 +4,8 @@ Repo `inathael-58/SillyTavern-KeyRelay` (public) · SillyTavern & TauriTavern ex
 
 The README is the user guide (Thai). This file is for whoever changes the code.
 
+Before changing or syncing shared modules or creating an extension, read `AGENTS.md` in `inathael-58/TavernKit`.
+
 ## What it does
 
 Automatic API key failover and rotation for both **TauriTavern** and **SillyTavern**. Keeps using the active key until a configured failure occurs (401/403, 429, 402, Gemini `PROHIBITED_CONTENT`/empty candidate, or optional 5xx/529), puts the failing key in cooldown, rotates silently via `/api/secrets/rotate`, and retries the original request transparently (up to `maxRetries` times).
